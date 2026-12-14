@@ -39,7 +39,7 @@ already hold a name, key or topic, call the lookup tool for it directly (`get_co
 
 **To list everything, leave out `query`.** `search` and `repository_search` then
 return every component (or API, topic, flag … per `kinds`) or repository, one page at a time: the reply carries `total`, and
-`nextSkip` when there is more to fetch. Do not call `get_service_graph` just to learn what
+`nextOffset` when there is more to fetch (pass it back as `offset`). Do not call `get_service_graph` just to learn what
 exists — it returns every edge as well.
 
 **You do not need an id first.** Every component-scoped tool takes a name as well as an
