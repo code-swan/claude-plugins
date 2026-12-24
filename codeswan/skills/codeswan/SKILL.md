@@ -131,8 +131,8 @@ You write a short JavaScript program; it runs next to the tools, in one turn, an
 `grep(text, regex, context)` and `print(...)`. It can call the read tools (`search`,
 `get_component`, `get_dependencies`, `get_dependents`, `code_smart_search`, `read_file`,
 `read_files`, `list_files`, `commits`, `diff_files`, `code_graph_*` and the rest), at most 40
-calls per run. Put several names in one `code_smart_search` query (`a|b|c`) instead of one
-search per name. Use the tools directly when one or two calls answer the question.
+calls per run. Use the tools directly when one or two calls answer the question, or when `code`
+is not in your tool list (it needs the code tools).
 
 ## Which services really use a function or helper
 
