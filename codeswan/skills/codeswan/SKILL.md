@@ -122,6 +122,18 @@ Before you name any repository:
 A plan that names a repository you did not open, or stops at what the catalog listed, is the
 usual way this goes wrong.
 
+## When one answer needs many calls: `code`
+
+If you would call the same read tools over and over — walk callers hop by hop, loop over
+repositories, count, compare, or pull a few lines out of ten files — call `code` once instead.
+You write a short JavaScript program; it runs next to the tools, in one turn, and only what it
+`print`s comes back. Inside it: `await call(tool, args)`, `await pmap([[tool, args], ...])`,
+`grep(text, regex, context)` and `print(...)`. It can call the read tools (`search`,
+`get_component`, `get_dependencies`, `get_dependents`, `code_smart_search`, `read_file`,
+`read_files`, `list_files`, `commits`, `diff_files`, `code_graph_*` and the rest), at most 40
+calls per run. Put several names in one `code_smart_search` query (`a|b|c`) instead of one
+search per name. Use the tools directly when one or two calls answer the question.
+
 ## Which services really use a function or helper
 
 "Which services call `X` at runtime?" is a code question: the catalog holds no calls inside
