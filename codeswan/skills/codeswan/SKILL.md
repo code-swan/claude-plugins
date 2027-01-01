@@ -143,9 +143,9 @@ is not in your tool list (it needs the code tools).
 
 "Which services call `X` at runtime?" is a code question: the catalog holds no calls inside
 code, and a component that _declares_ a dependency on a library does not necessarily call any
-given function of it. If the code graph is on, ask `code_graph_trace` for the callers first and
-use `code_smart_search` for what it misses. Otherwise find candidates with `code_name_search`
-(when it is in your tool list) or `code_smart_search`.
+given function of it. If the code graph is on, ask `code_graph_trace` for the callers first, then
+`code_name_search` (when it is in your tool list) and `code_smart_search` for what it misses.
+Otherwise find candidates with `code_smart_search`.
 Then check each one before it goes in your answer:
 
 - **Open the file and see the call.** An import, a declaration, a comment, or a name in
