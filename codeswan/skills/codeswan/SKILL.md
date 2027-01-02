@@ -30,6 +30,7 @@ Any question about **this organisation's** systems:
 | the full chain behind a request, or everything X eventually reaches | `get_dependencies` with `depth: 10`, once (`get_dependents` the same, the other way) |
 | a topic, flag, feature or endpoint by name/key | `get_entity` with its `kind` (`topic`, `feature_flag`, `feature`, `api`) |
 | the code — a function, a file, a route's handler | the `code_graph_*` tools (section below) |
+| a name from the code, want every file that holds it | `code_name_search`, when it is in your tool list (section below) |
 
 **`search` finds every kind of thing** — components, APIs, data stores, topics and queues,
 business features, feature flags — and `kinds` narrows it. Use it to FIND something; when you
@@ -111,6 +112,9 @@ Before you name any repository:
    — the route path, the field name, the topic, the status value — not only the repositories on
    the chain. Contract and spec repositories, deploy and gateway config, and frontends mention a
    route, topic or field without calling or subscribing to it, so no catalog edge points at them.
+   When `code_name_search` is in your tool list, ask it first for a name or a route path: one
+   call covers every repository it has an index for. Keep `code_smart_search` for what it
+   cannot find (section below).
 3. **Open the code before you name a repository.** A service the chain points at is where to
    look, not proof the fault is there: a wrong value is often made in the service it calls.
    To open several files of one repository, call `read_files` (up to 40 paths, one call)
@@ -130,7 +134,7 @@ You write a short JavaScript program; it runs next to the tools, in one turn, an
 `print`s comes back. Inside it: `await call(tool, args)`, `await pmap([[tool, args], ...])`,
 `grep(text, regex, context)` and `print(...)`. It can call the read tools (`search`,
 `get_component`, `get_dependencies`, `get_dependents`, `code_smart_search`, `read_file`,
-`read_files`, `list_files`, `commits`, `diff_files`, `code_graph_*` and the rest), at most 40
+`read_files`, `list_files`, `commits`, `diff_files`, `code_graph_*`, `code_name_search` and the rest), at most 40
 calls per run. On GitLab, several names fit in one search of one repository (`a|b|c repo:org/name`),
 which spares the code host's rate limit. Use the tools directly when one or two calls answer the question, or when `code`
 is not in your tool list (it needs the code tools).
@@ -139,8 +143,9 @@ is not in your tool list (it needs the code tools).
 
 "Which services call `X` at runtime?" is a code question: the catalog holds no calls inside
 code, and a component that _declares_ a dependency on a library does not necessarily call any
-given function of it. If the code graph is on, ask `code_graph_trace` for the callers first and
-use `code_smart_search` for what it misses. Otherwise find candidates with `code_smart_search`.
+given function of it. If the code graph is on, ask `code_graph_trace` for the callers first, then
+`code_name_search` (when it is in your tool list) and `code_smart_search` for what it misses.
+Otherwise find candidates with `code_smart_search`.
 Then check each one before it goes in your answer:
 
 - **Open the file and see the call.** An import, a declaration, a comment, or a name in
@@ -180,6 +185,21 @@ callers are a lower bound** — say so before concluding who calls something. A 
 listed under `passedAsValue` is handed to other code (a callback, a handler table), not
 unused. "No known callers" is a finding with stated blind spots, never proof that code is
 dead.
+
+## Which files hold a name (when `code_name_search` is listed)
+
+`code_name_search` lists the files that hold a name — a function, class, constant, env var,
+config key, flag, route or RPC name — in every repository at once. It reads an index built at
+scan time, so it makes no call to the code host and has no rate limit. Use it before
+`code_smart_search` to find where a name is defined or used.
+
+- **A listed file is where to look, not proof.** The name matches in any spelling
+  (`RequestJob` = `request_job`), alone or inside a longer name. Open the file, or pass an
+  entry of `definitions` (where the code graph defines the name) to `code_graph_trace`.
+- **It is not a text search.** A sentence, a number or part of a word still needs
+  `code_smart_search`; so does vendored or generated code.
+- **Read `searched.withoutWords`.** Those repositories have no index and were NOT searched:
+  "0 files" says nothing about them.
 
 ## When it cannot answer
 
